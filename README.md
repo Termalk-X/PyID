@@ -23,6 +23,7 @@ Sebelum menggunakan PyID, pastikan kamu sudah menginstal:
 - Node.js
 - npm
 - Python 3
+- Acode
 
 ### Clone Repository
 

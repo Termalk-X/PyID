@@ -18,12 +18,11 @@
 
 ### Requirements
 
-Sebelum menggunakan PyID, pastikan kamu sudah menginstal:
+Sebelum menggunakan PyID, pastikan kamu mempunyai Acode dan sudah menginstal:
 
 - Node.js
 - npm
 - Python 3
-- Acode
 
 ### Clone Repository
 

@@ -1,66 +1,95 @@
 # PyID
 Bahasa Pemrograman Python, tapi versi Indonesia nya
-PyID 🇮🇩
 
-PyID adalah bahasa pemrograman yang menggunakan sintaks berbahasa Indonesia dan dikembangkan dengan JavaScript. PyID dirancang agar pemrograman terasa lebih mudah dipahami oleh pengguna bahasa Indonesia.
+# 🇮🇩 PyID
 
-✨ Features
+<p align="center">
+  <strong>Programming in Indonesian.</strong><br>
+  A programming language with Indonesian syntax.
+</p>
 
-- Sintaks menggunakan bahasa Indonesia.
-- Compiler PyID ke Python.
-- CLI untuk menjalankan file ".pyid".
-- Variabel dan tipe data dasar.
-- Operator aritmatika dan logika.
-- Percabangan ("jika", "kalauTidakJika", "kalauTidak").
-- Perulangan ("selama", "untuk").
-- Fungsi dan parameter.
-- Array.
-- "hentikan" dan "lanjutkan".
-- Acode syntax highlighting plugin.
+<p align="center">
+  <img src="https://img.shields.io/badge/Language-JavaScript-yellow?style=for-the-badge&logo=javascript">
+  <img src="https://img.shields.io/badge/Runtime-Node.js-green?style=for-the-badge&logo=node.js">
+  <img src="https://img.shields.io/badge/Status-Development-orange?style=for-the-badge">
+</p>
 
-📦 Installation
+---
 
-Requirements
+## 📖 About
+
+**PyID** is an Indonesian-inspired programming language built with JavaScript.
+
+It uses Indonesian keywords to make programming more accessible and familiar to Indonesian speakers.
+
+PyID includes its own tokenizer, parser, compiler, and command-line interface (CLI).
+
+## ✨ Features
+
+- 🇮🇩 Indonesian programming syntax
+- ⚙️ PyID to Python compiler
+- 💻 Command-line interface
+- 📦 Variables and data types
+- ➗ Arithmetic and logical operators
+- 🔀 Conditional statements
+- 🔁 Loops
+- 🧩 Functions and parameters
+- 📚 Arrays
+- ⏭️ Break and continue
+- 📱 Acode syntax highlighting plugin
+
+## 🚀 Installation
+
+### Requirements
 
 - Node.js
 - npm
 - Python 3
 
-Install from GitHub
+### Install from GitHub
 
+```bash
 npm install -g github:Termalk-X/PyID
+```
 
-«Pastikan repository sudah memiliki "package.json" dan konfigurasi CLI yang sesuai.»
+### Verify Installation
 
-Verify Installation
-
+```bash
 pyindo --help
+```
 
-🚀 Getting Started
+## ⚡ Quick Start
 
-Buat file bernama "main.pyid".
+Create a file named `main.pyid`.
 
+```python
 tetapkan nama = "Nyxun"
 tetapkan umur = 13
 
 cetak("Halo, " + nama)
 cetak("Umur:", umur)
+```
 
-Jalankan:
+Run the program:
 
+```bash
 pyindo main.pyid
+```
 
-📚 Syntax Examples
+## 📚 Syntax Examples
 
-Variables
+### Variables
 
+```python
 tetapkan nama = "PyID"
 tetapkan angka = 100
 tetapkan aktif = benar
 tetapkan data = kosong
+```
 
-Conditional Statements
+### Conditional Statements
 
+```python
 tetapkan nilai = 85
 
 jika nilai >= 90:
@@ -69,58 +98,64 @@ kalauTidakJika nilai >= 75:
     cetak("Baik")
 kalauTidak:
     cetak("Tetap semangat!")
+```
 
-Loops
+### For Loop
 
+```python
 untuk angka dalam jangkauan(1, 6):
     cetak(angka)
+```
 
-While Loop
+### While Loop
 
+```python
 tetapkan angka = 1
 
 selama angka <= 5:
     cetak(angka)
     angka += 1
+```
 
-Functions
+### Functions
 
+```python
 fungsi tambah(a, b):
     kembalikan a + b
 
 tetapkan hasil = tambah(10, 20)
 cetak(hasil)
+```
 
-Arrays
+### Arrays
 
+```python
 tetapkan angka = [10, 20, 30, 40]
 
 untuk item dalam angka:
     cetak(item)
+```
 
-Break and Continue
+## 🧩 Acode Plugin
 
-untuk angka dalam jangkauan(1, 11):
-    jika angka == 5:
-        lanjutkan
+PyID also provides an Acode plugin with syntax highlighting for `.pyid` files.
 
-    jika angka == 8:
-        hentikan
-
-    cetak(angka)
-
-🧩 Acode Support
-
-PyID also provides an Acode plugin for syntax highlighting.
+Features:
+- Keyword highlighting
+- String highlighting
+- Number highlighting
+- Comment highlighting
+- Operator highlighting
 
 Plugin directory:
 
+```text
 acode-plugin/
+```
 
-The plugin supports the ".pyid" file extension.
+## 📂 Project Structure
 
-📁 Project Structure
-
+```text
 PyID/
 ├── src/
 │   ├── keywords.js
@@ -134,39 +169,63 @@ PyID/
 ├── pyid.js
 ├── package.json
 └── README.md
+```
 
-🛠️ Development
+## 🛠️ Development
 
 Clone the repository:
 
+```bash
 git clone https://github.com/Termalk-X/PyID.git
 cd PyID
+```
 
 Install dependencies:
 
+```bash
 npm install
+```
 
-Run a PyID program:
+Run directly from source:
 
+```bash
 node pyid.js main.pyid
+```
 
-🎯 Project Goals
+## 🗺️ Roadmap
 
-PyID aims to:
+- [x] Tokenizer
+- [x] Parser
+- [x] Python emitter
+- [x] Compiler
+- [x] CLI
+- [x] Variables
+- [x] Conditional statements
+- [x] Loops
+- [x] Functions
+- [x] Arrays
+- [x] Acode syntax highlighting
+- [ ] Improved error messages
+- [ ] Standard library
+- [ ] More built-in functions
+- [ ] Package ecosystem
 
-- Make programming more accessible to Indonesian speakers.
-- Provide an Indonesian-inspired programming syntax.
-- Build a programming language and compiler from scratch.
-- Grow into an open-source project.
+## 🤝 Contributing
 
-📜 License
+Contributions, ideas, and suggestions are welcome!
 
-License has not been specified yet.
+Feel free to fork this repository and submit a pull request.
 
-👨‍💻 Developer
+## 📜 License
 
-Created and developed by Termalk-X.
+No license has been specified yet.
+
+## 👨‍💻 Developer
+
+Created by [@Termalk-X](https://github.com/Termalk-X).
 
 ---
 
-PyID — Programming in Indonesian. 🇮🇩
+<p align="center">
+  <strong>PyID — Programming in Indonesian. 🇮🇩</strong>
+</p>

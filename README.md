@@ -226,6 +226,9 @@ Created by [@Termalk-X](https://github.com/Termalk-X).
 
 ---
 
+## Note
+The PyID language will continue to be updated.
+
 <p align="center">
   <strong>PyID — Programming in Indonesian. 🇮🇩</strong>
 </p>

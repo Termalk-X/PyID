@@ -1,11 +1,9 @@
-# PyID
-Bahasa Pemrograman Python, tapi versi Indonesia nya
 
 # 🇮🇩 PyID
 
 <p align="center">
   <strong>Programming in Indonesian.</strong><br>
-  A programming language with Indonesian syntax.
+  Bahasa pemrograman dengan sintaks Bahasa Indonesia.
 </p>
 
 <p align="center">
@@ -16,41 +14,45 @@ Bahasa Pemrograman Python, tapi versi Indonesia nya
 
 ---
 
-## 📖 About
-
-**PyID** is an Indonesian-inspired programming language built with JavaScript.
-
-It uses Indonesian keywords to make programming more accessible and familiar to Indonesian speakers.
-
-PyID includes its own tokenizer, parser, compiler, and command-line interface (CLI).
-
-## ✨ Features
-
-- 🇮🇩 Indonesian programming syntax
-- ⚙️ PyID to Python compiler
-- 💻 Command-line interface
-- 📦 Variables and data types
-- ➗ Arithmetic and logical operators
-- 🔀 Conditional statements
-- 🔁 Loops
-- 🧩 Functions and parameters
-- 📚 Arrays
-- ⏭️ Break and continue
-- 📱 Acode syntax highlighting plugin
-
-## 🚀 Installation
+## 📦 1. Installation
 
 ### Requirements
+
+Sebelum menggunakan PyID, pastikan kamu sudah menginstal:
 
 - Node.js
 - npm
 - Python 3
 
-### Install from GitHub
+### Clone Repository
+
+Download source code PyID dari GitHub:
 
 ```bash
-npm install -g github:Termalk-X/PyID
+git clone https://github.com/Termalk-X/PyID.git
 ```
+
+Masuk ke direktori proyek:
+
+```bash
+cd PyID
+```
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Link PyID Globally
+
+Daftarkan PyID agar perintah `pyindo` dapat digunakan secara global:
+
+```bash
+npm link
+```
+
+Jika berhasil, PyID siap digunakan melalui terminal.
 
 ### Verify Installation
 
@@ -58,36 +60,87 @@ npm install -g github:Termalk-X/PyID
 pyindo --help
 ```
 
-## ⚡ Quick Start
+---
 
-Create a file named `main.pyid`.
+## 🚀 2. Quick Start
+
+Buat file baru bernama `main.pyid`.
+
+Tulis program berikut:
 
 ```python
-tetapkan nama = "Nyxun"
+tetapkan nama = "PyID"
 tetapkan umur = 13
 
 cetak("Halo, " + nama)
 cetak("Umur:", umur)
 ```
 
-Run the program:
+Jalankan program:
 
 ```bash
 pyindo main.pyid
 ```
 
-## 📚 Syntax Examples
+---
+
+## 📖 3. About PyID
+
+**PyID** adalah bahasa pemrograman yang dikembangkan menggunakan JavaScript dengan sintaks yang terinspirasi dari Bahasa Indonesia.
+
+PyID memiliki compiler sendiri yang menerjemahkan kode PyID menjadi Python.
+
+Tujuan utama PyID adalah membuat pemrograman lebih mudah dipahami oleh pengguna Bahasa Indonesia.
+
+---
+
+## ✨ 4. Features
+
+- 🇮🇩 Indonesian programming syntax
+- ⚙️ PyID to Python compiler
+- 💻 Command Line Interface (CLI)
+- 📦 Variables and data types
+- ➗ Arithmetic operators
+- 🔀 Conditional statements
+- 🔁 Loops
+- 🧩 Functions and parameters
+- 📚 Arrays
+- ⏭️ Break and continue
+- 📱 Acode syntax highlighting plugin
+
+---
+
+## 🧠 5. Language Syntax
 
 ### Variables
 
+Gunakan `tetapkan` untuk membuat variabel.
+
 ```python
-tetapkan nama = "PyID"
-tetapkan angka = 100
+tetapkan nama = "Nyxun"
+tetapkan umur = 13
 tetapkan aktif = benar
 tetapkan data = kosong
 ```
 
+### Output
+
+Gunakan `cetak()` untuk menampilkan output.
+
+```python
+cetak("Halo, Dunia!")
+cetak("Selamat datang di PyID")
+```
+
 ### Conditional Statements
+
+PyID menggunakan:
+
+- `jika`
+- `kalauTidakJika`
+- `kalauTidak`
+
+Contoh:
 
 ```python
 tetapkan nilai = 85
@@ -102,12 +155,16 @@ kalauTidak:
 
 ### For Loop
 
+Gunakan `untuk` dan `dalam`.
+
 ```python
 untuk angka dalam jangkauan(1, 6):
     cetak(angka)
 ```
 
 ### While Loop
+
+Gunakan `selama` untuk perulangan berdasarkan kondisi.
 
 ```python
 tetapkan angka = 1
@@ -119,11 +176,14 @@ selama angka <= 5:
 
 ### Functions
 
+Gunakan `fungsi` untuk membuat fungsi dan `kembalikan` untuk mengembalikan nilai.
+
 ```python
 fungsi tambah(a, b):
     kembalikan a + b
 
 tetapkan hasil = tambah(10, 20)
+
 cetak(hasil)
 ```
 
@@ -136,27 +196,49 @@ untuk item dalam angka:
     cetak(item)
 ```
 
-## 🧩 Acode Plugin
+### Break and Continue
 
-PyID also provides an Acode plugin with syntax highlighting for `.pyid` files.
+Gunakan `hentikan` untuk menghentikan perulangan dan `lanjutkan` untuk melewati iterasi saat ini.
 
-Features:
+```python
+untuk angka dalam jangkauan(1, 11):
+    jika angka == 5:
+        lanjutkan
+
+    jika angka == 8:
+        hentikan
+
+    cetak(angka)
+```
+
+---
+
+## 🧩 6. Acode Support
+
+PyID juga menyediakan plugin untuk editor Acode.
+
+### Features
+
+- Syntax highlighting untuk file `.pyid`
 - Keyword highlighting
 - String highlighting
 - Number highlighting
 - Comment highlighting
 - Operator highlighting
 
-Plugin directory:
+Direktori plugin:
 
 ```text
 acode-plugin/
 ```
 
-## 📂 Project Structure
+---
+
+## 📂 7. Project Structure
 
 ```text
 PyID/
+│
 ├── src/
 │   ├── keywords.js
 │   ├── tokenizer.js
@@ -164,35 +246,35 @@ PyID/
 │   ├── emitter.js
 │   ├── runner.js
 │   └── compiler.js
+│
 ├── syntax/
+│
 ├── acode-plugin/
+│
 ├── pyid.js
 ├── package.json
 └── README.md
 ```
 
-## 🛠️ Development
+---
 
-Clone the repository:
+## 🛠️ 8. Development
 
-```bash
-git clone https://github.com/Termalk-X/PyID.git
-cd PyID
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Run directly from source:
+Untuk menjalankan PyID langsung dari source code tanpa menggunakan instalasi global:
 
 ```bash
 node pyid.js main.pyid
 ```
 
-## 🗺️ Roadmap
+Setelah mengubah source code, kamu dapat menggunakan kembali perintah:
+
+```bash
+npm link
+```
+
+---
+
+## 🗺️ 9. Roadmap
 
 - [x] Tokenizer
 - [x] Parser
@@ -210,25 +292,36 @@ node pyid.js main.pyid
 - [ ] More built-in functions
 - [ ] Package ecosystem
 
-## 🤝 Contributing
+---
+
+## 🤝 10. Contributing
 
 Contributions, ideas, and suggestions are welcome!
 
+You can help improve PyID by:
+
+- Reporting bugs
+- Suggesting new features
+- Improving documentation
+- Contributing code
+
 Feel free to fork this repository and submit a pull request.
-
-## 📜 License
-
-No license has been specified yet.
-
-## 👨‍💻 Developer
-
-Created by [@Termalk-X](https://github.com/Termalk-X).
 
 ---
 
-## Note
-The PyID language will continue to be updated.
+## 📜 11. License
+
+No license has been specified yet.
+
+---
+
+## 👨‍💻 Developer
+
+Created and developed by **[Termalk-X](https://github.com/Termalk-X)**.
+
+---
 
 <p align="center">
-  <strong>PyID — Programming in Indonesian. 🇮🇩</strong>
+  <strong>PyID 🇮🇩</strong><br>
+  <em>Programming in Indonesian.</em>
 </p>

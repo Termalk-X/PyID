@@ -38,7 +38,7 @@ Masuk ke direktori proyek:
 cd PyID
 ```
 
-### Install Nodejs dan npm
+### Install Nodejs dan npm (jika belum)
 
 ```bash
 apk add nodejs npm

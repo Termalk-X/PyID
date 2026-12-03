@@ -18,7 +18,7 @@
 
 ### Requirements
 
-Sebelum menggunakan PyID, pastikan kamu mempunyai Acode dan sudah menginstal:
+Sebelum menggunakan PyID, pastikan kamu mempunyai **Acode** dan sudah menginstal:
 
 - Node.js
 - npm
@@ -36,6 +36,14 @@ Masuk ke direktori proyek:
 
 ```bash
 cd PyID
+```
+
+### Install Nodejs dan npm
+
+```bash
+apk add nodejs npm
+nodejs -v
+npm -v
 ```
 
 ### Install Dependencies

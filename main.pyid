@@ -1,1 +1,5 @@
-cetak("Halo Dunia!")
+fungsi perkenalan(nama, **data):
+    cetak(nama)
+    cetak(data)
+
+perkenalan("Alkha", umur=13, kota="Rengel")

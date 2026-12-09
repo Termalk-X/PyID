@@ -16,9 +16,10 @@ let packageData = JSON.parse(fs.readFileSync(packagePath, "utf8"));
 
 const args = process.argv.slice(2);
 
-function runGit(gitArgs) {
-  const result = spawnSync("git", gitArgs, {
-    cwd: projectRoot,
+// Menjalankan perintah sistem.
+function runCommand(command, commandArgs, cwd = projectRoot) {
+  const result = spawnSync(command, commandArgs, {
+    cwd,
     encoding: "utf8",
   });
 
@@ -28,13 +29,14 @@ function runGit(gitArgs) {
 
   if (result.status !== 0) {
     throw new Error(
-      (result.stderr || result.stdout || "Git command gagal").trim(),
+      (result.stderr || result.stdout || `${command} gagal`).trim(),
     );
   }
 
   return result.stdout.trim();
 }
 
+// Menampilkan bantuan.
 function showHelp() {
   console.log(`
 PyID CLI v${packageData.version}
@@ -59,71 +61,79 @@ Contoh:
 `);
 }
 
+// Menampilkan versi.
 function showVersion() {
   console.log(`PyID v${packageData.version}`);
 }
 
+// Memperbarui PyID.
 function updatePyID() {
+  const home = path.dirname(projectRoot);
+
+  const project = path.join(home, "PyID");
+  const backup = path.join(home, "backupdate");
+
+  const oldProject = path.join(
+    home,
+    `PyID-backup-${process.pid}`,
+  );
+
   const repository = "https://github.com/Termalk-X/PyID.git";
 
-  const parentDirectory = path.dirname(projectRoot);
-  const folderName = path.basename(projectRoot);
-
-  const tempDirectory = path.join(
-    parentDirectory,
-    `${folderName}-update-${process.pid}`,
-  );
-
-  const backupDirectory = path.join(
-    parentDirectory,
-    `${folderName}-backup-${process.pid}`,
-  );
-
   let oldMoved = false;
-  let newInstalled = false;
+  let backupCreated = false;
 
   try {
     console.log("PyID Updater");
     console.log("==============================");
 
-    // Pastikan lokasi merupakan repository Git.
-    const gitRoot = runGit(["rev-parse", "--show-toplevel"]);
-
-    if (path.resolve(gitRoot) !== path.resolve(projectRoot)) {
-      throw new Error("Lokasi repository tidak sesuai.");
+    // Pastikan lokasi instalasi benar.
+    if (path.resolve(projectRoot) !== path.resolve(project)) {
+      throw new Error("Direktori instalasi harus berada di ~/PyID.");
     }
 
-    // Pastikan remote berasal dari repository resmi.
-    const remote = runGit(["remote", "get-url", "origin"])
-      .replace(/\.git$/i, "")
-      .toLowerCase();
-
-    const allowedRemotes = [
-      "https://github.com/termalk-x/pyid",
-      "git@github.com:termalk-x/pyid",
-      "ssh://git@github.com/termalk-x/pyid",
-    ];
-
-    if (!allowedRemotes.includes(remote)) {
-      throw new Error("Remote origin bukan repository resmi PyID.");
+    if (!fs.existsSync(project)) {
+      throw new Error("Direktori PyID tidak ditemukan.");
     }
 
-    // Lindungi perubahan lokal.
-    const changes = runGit(["status", "--porcelain", "--untracked-files=all"]);
+    // Siapkan direktori backup.
+    console.log("Membackup file PyID...");
 
-    if (changes) {
+    fs.mkdirSync(backup, { recursive: true });
+
+    // Jangan menimpa backup lama.
+    if (fs.readdirSync(backup).length > 0) {
       throw new Error(
-        "Ada perubahan lokal yang belum disimpan.\n" +
-          "Simpan atau backup perubahan tersebut sebelum update.",
+        "Direktori backupdate tidak kosong. Amankan isinya terlebih dahulu.",
       );
     }
 
-    // Pastikan direktori sementara belum digunakan.
-    if (fs.existsSync(tempDirectory) || fs.existsSync(backupDirectory)) {
-      throw new Error("Direktori sementara updater sudah tersedia.");
+    // Cari file .pyid di direktori utama.
+    const pyidFiles = fs.readdirSync(project)
+      .filter((file) => file.endsWith(".pyid"));
+
+    // Pindahkan file .pyid ke backup.
+    for (const file of pyidFiles) {
+      fs.renameSync(
+        path.join(project, file),
+        path.join(backup, file),
+      );
+
+      backupCreated = true;
     }
 
-    console.log("Membackup file PyID...");
+    // Pastikan lokasi backup repository belum digunakan.
+    if (fs.existsSync(oldProject)) {
+      throw new Error(
+        `Direktori backup repository sudah tersedia: ${oldProject}`,
+      );
+    }
+
+    // Simpan repository lama untuk rollback.
+    console.log("Mengamankan repository lama...");
+
+    fs.renameSync(project, oldProject);
+    oldMoved = true;
 
     // Clone repository terbaru.
     console.log("Mengunduh repository terbaru...");
@@ -136,104 +146,158 @@ function updatePyID() {
         "main",
         "--single-branch",
         repository,
-        tempDirectory,
+        "PyID",
       ],
-      parentDirectory,
+      home,
     );
 
-    // Pulihkan seluruh file .pyid di direktori utama.
-    const pyidFiles = fs
-      .readdirSync(projectRoot, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.endsWith(".pyid"));
+    // Pulihkan file .pyid.
+    console.log("Memulihkan file PyID...");
 
-    for (const file of pyidFiles) {
-      fs.copyFileSync(
-        path.join(projectRoot, file.name),
-        path.join(tempDirectory, file.name),
-      );
+    for (const file of fs.readdirSync(backup)) {
+      const source = path.join(backup, file);
+      const destination = path.join(project, file);
+
+      if (!fs.statSync(source).isFile()) {
+        throw new Error(`File backup tidak valid: ${file}`);
+      }
+
+      if (fs.existsSync(destination)) {
+        throw new Error(
+          `File ${file} sudah ada di repository terbaru.`,
+        );
+      }
+
+      // Copy agar backup tetap tersedia selama proses update.
+      fs.copyFileSync(source, destination);
     }
-
-    console.log("File PyID berhasil dipulihkan.");
-
-    // Simpan instalasi lama.
-    fs.renameSync(projectRoot, backupDirectory);
-    oldMoved = true;
-
-    // Pasang repository baru.
-    fs.renameSync(tempDirectory, projectRoot);
-    newInstalled = true;
-
-    console.log("Menyiapkan dependensi...");
 
     // Install dependensi.
-    runCommand("npm", ["install"]);
+    console.log("Menginstall dependensi...");
+
+    runCommand("npm", ["install"], project);
 
     // Hubungkan CLI secara global.
-    runCommand("npm", ["link"]);
+    console.log("Menghubungkan CLI...");
 
+    runCommand("npm", ["link"], project);
+
+    // Baca informasi package terbaru.
+    const newPackage = JSON.parse(
+      fs.readFileSync(
+        path.join(project, "package.json"),
+        "utf8",
+      ),
+    );
+
+    // Verifikasi instalasi.
     console.log("Memverifikasi instalasi...");
 
-    // Verifikasi CLI.
-    const version = runCommand("pyindo", ["--version"]);
+    const version = runCommand(
+      "pyindo",
+      ["--version"],
+      project,
+    );
 
-    // Baca versi package terbaru.
-    packageData = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-
-    if (version !== `PyID v${packageData.version}`) {
+    if (version !== `PyID v${newPackage.version}`) {
       throw new Error(
         "Verifikasi versi CLI gagal.\n" +
-          `Diharapkan: PyID v${packageData.version}\n` +
-          `Ditemukan: ${version}`,
+        `Diharapkan: PyID v${newPackage.version}\n` +
+        `Ditemukan: ${version}`,
       );
     }
 
-    // Semua proses berhasil.
-    fs.rmSync(backupDirectory, {
-      recursive: true,
-      force: true,
-    });
+    // Update berhasil.
+    packageData = newPackage;
 
     console.log("==============================");
     console.log("PyID berhasil diperbarui!");
     console.log(`Versi sekarang: ${packageData.version}`);
     console.log("==============================");
-  } catch (error) {
-    console.error(`PyID Update Error: ${error.message}`);
 
-    // Bersihkan clone sementara jika belum dipasang.
-    if (fs.existsSync(tempDirectory)) {
-      fs.rmSync(tempDirectory, {
+    // Bersihkan backup setelah update berhasil.
+    try {
+      fs.rmSync(backup, {
         recursive: true,
         force: true,
       });
+
+      fs.rmSync(oldProject, {
+        recursive: true,
+        force: true,
+      });
+
+      console.log("Backup berhasil dibersihkan.");
+    } catch (cleanupError) {
+      console.error(
+        `Peringatan: Backup belum berhasil dibersihkan: ${cleanupError.message}`,
+      );
     }
 
-    // Pulihkan instalasi lama jika proses penggantian gagal.
-    if (oldMoved) {
-      try {
-        if (newInstalled && fs.existsSync(projectRoot)) {
-          fs.rmSync(projectRoot, {
-            recursive: true,
-            force: true,
-          });
-        }
+  } catch (error) {
+    console.error(`PyID Update Error: ${error.message}`);
 
-        if (fs.existsSync(backupDirectory)) {
-          fs.renameSync(backupDirectory, projectRoot);
-        }
+    console.log("Memulai pemulihan...");
 
-        console.log("Instalasi lama berhasil dipulihkan.");
-      } catch (rollbackError) {
-        console.error(`Rollback Error: ${rollbackError.message}`);
-        console.error(`Backup lama masih tersedia di: ${backupDirectory}`);
+    try {
+      // Hapus repository baru yang gagal.
+      if (oldMoved && fs.existsSync(project)) {
+        fs.rmSync(project, {
+          recursive: true,
+          force: true,
+        });
       }
+
+      // Pulihkan repository lama.
+      if (oldMoved && fs.existsSync(oldProject)) {
+        fs.renameSync(oldProject, project);
+      }
+
+      // Pulihkan file .pyid dari backup.
+      if (fs.existsSync(backup) && fs.existsSync(project)) {
+        for (const file of fs.readdirSync(backup)) {
+          const source = path.join(backup, file);
+          const destination = path.join(project, file);
+
+          if (fs.existsSync(destination)) {
+            throw new Error(
+              `Tidak dapat memulihkan ${file}: file tujuan sudah ada.`,
+            );
+          }
+
+          fs.renameSync(source, destination);
+        }
+
+        fs.rmSync(backup, {
+          recursive: true,
+          force: true,
+        });
+      }
+
+      console.log("Repository lama berhasil dipulihkan.");
+
+    } catch (rollbackError) {
+      console.error(`Rollback Error: ${rollbackError.message}`);
+
+      console.error(`Backup repository: ${oldProject}`);
+      console.error(`Backup file PyID: ${backup}`);
+
+      console.error(
+        "Jangan hapus direktori backup tersebut secara manual sebelum pemulihan selesai.",
+      );
     }
 
     process.exitCode = 1;
   }
 }
+
+// Fungsi utama CLI.
 function main() {
-  if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
+  if (
+    args.length === 0 ||
+    args[0] === "--help" ||
+    args[0] === "-h"
+  ) {
     showHelp();
     return;
   }
@@ -243,6 +307,7 @@ function main() {
     return;
   }
 
+  // Diagnostic.
   if (args[0] === "--diagnostic") {
     const jsonOutput = args[1] === "--json";
     const filename = jsonOutput ? args[2] : args[1];
@@ -286,6 +351,7 @@ function main() {
 
       console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
       console.log(`Total: ${errors.length} error`);
+
     } catch (error) {
       console.error(`PyID Diagnostic Error: ${error.message}`);
       process.exitCode = 1;
@@ -294,6 +360,7 @@ function main() {
     return;
   }
 
+  // Update.
   if (args[0] === "update") {
     if (args.length !== 1) {
       console.error("PyID Error: Format perintah update tidak valid.");
@@ -305,6 +372,7 @@ function main() {
     return;
   }
 
+  // Compile atau jalankan file.
   const isCompile = args[0] === "--compile";
   const filename = isCompile ? args[1] : args[0];
 
@@ -320,7 +388,10 @@ function main() {
     return;
   }
 
-  if (!fs.existsSync(filename) || !fs.statSync(filename).isFile()) {
+  if (
+    !fs.existsSync(filename) ||
+    !fs.statSync(filename).isFile()
+  ) {
     console.error(`PyID Error: File tidak ditemukan: ${filename}`);
     process.exitCode = 1;
     return;
@@ -345,11 +416,13 @@ function main() {
         process.exitCode = 1;
         return;
       }
+
     } else if (args.length !== 2) {
       console.error("PyID Error: Argumen tidak valid.");
       process.exitCode = 1;
       return;
     }
+
   } else if (args.length !== 1) {
     console.error("PyID Error: Terlalu banyak argumen.");
     process.exitCode = 1;
@@ -362,14 +435,20 @@ function main() {
 
     if (isCompile) {
       const destination =
-        outputFile || `${path.basename(filename, ".pyid")}.py`;
+        outputFile ||
+        `${path.basename(filename, ".pyid")}.py`;
 
       fs.writeFileSync(destination, pythonCode, "utf8");
-      console.log(`PyID: Berhasil di-compile ke ${destination}`);
+
+      console.log(
+        `PyID: Berhasil di-compile ke ${destination}`,
+      );
+
       return;
     }
 
     runPython(pythonCode);
+
   } catch (error) {
     console.error(`PyID Error: ${error.message}`);
     process.exitCode = 1;
